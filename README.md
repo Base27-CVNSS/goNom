@@ -1,3 +1,37 @@
+# goNôm 2 · Bộ gõ và Kho Hán Nôm
+
+[Trang web](https://base27-cvnss.github.io/goNom/) · [Tải bản mới](https://github.com/Base27-CVNSS/goNom/releases/latest) · [Kiểm thử](https://github.com/Base27-CVNSS/goNom/actions) · [Nguồn dữ liệu](SOURCES.md)
+
+Dùng chung bộ tra cứu và giao diện tiếng Việt trên web, Chrome/Edge và Windows. Gõ theo Quốc ngữ, Telex, VNI hoặc mã Thương Hiệt, Ngũ Bút 86, Song phím. Bản thảo xử lý tại máy.
+
+- Gõ **trời** hoặc **trowif** để xem cách ghép 天 và 上. Gõ **末** để so sánh mạt với mắt, mặt, mất. Thử **bang82**, **Việt Nam**, **U+215F6**. Dùng phím mũi tên, Enter, Alt + 1–9, Page Up và Page Down.
+- Mỗi trang có 10, 50 hoặc 100 gợi ý. Xếp theo khớp âm, cụm từ, biến thể bỏ dấu và tiền tố. Tắt mở rộng để giới hạn, gõ không dấu vẫn có thể khớp nhiều thanh. Không tự tổ hợp để tăng số kết quả.
+- Kho gồm 63.064 cặp âm và cách viết đã gộp trùng, trong đó có 30.122 cặp cho cụm từ. Có 47 trường hợp chú giải riêng, 9.565 mục cấu trúc chữ Hán từ Make Me a Hanzi. Âm, loại tự dạng và cách dùng trong văn bản là những trường khác nhau. Dấu gạch ngang cho biết chưa có dữ liệu phù hợp.
+- Kho Hán Nôm cho phép nạp hoặc nhập dữ liệu CVNSS để bổ sung nghĩa. Xem [thuyết minh](SOURCES.md). Không gửi nội dung soạn thảo tới dịch vụ bên ngoài. Sổ tay và cài đặt chuyển bằng tệp JSON. Không có tài khoản hoặc đồng bộ nền.
+
+## Cài đặt
+
+1. **Web** · Giải nén goNom-Offline.zip và mở index.html hoặc mở trang trực tuyến rồi chờ trạng thái sẵn sàng ngoại tuyến. Phông Be Vietnam Pro và các phông Hán Nôm đã có trong gói.
+2. **Chrome / Edge** · Giải nén goNom-Extension.zip. Mở chrome://extensions hoặc edge://extensions, bật chế độ nhà phát triển và chọn thư mục chứa manifest.json. Đặt con trỏ trong một ô soạn thảo ở trang thường, mở tiện ích bằng Alt + Shift + N rồi chọn Chèn vào trang. Nếu chưa soạn gì, nút này chèn chữ đang chọn. Không hỗ trợ ô mật khẩu, trang đặc quyền hoặc mọi trình soạn thảo tùy biến. Bản nháp của popup lưu tại máy cho đến khi xóa. Quyền activeTab và scripting chỉ dùng để chèn khi yêu cầu. Hai quyền trang chủ phục vụ tải dữ liệu CVNSS.
+3. **Windows x64** · Giải nén goNom-Windows-x64.zip, chạy goNom.exe. Bản thử nghiệm chưa ký Authenticode. WebView2 dùng hồ sơ riêng dưới LocalAppData/Base27/goNom, chứa bộ nhớ ngoại tuyến và dữ liệu người dùng. Nếu thiếu Runtime, có thể mở gói ngoại tuyến trong trình duyệt. Dùng Rime bên dưới nếu cần bộ gõ toàn hệ thống.
+
+## Phát triển
+
+Chạy từ thư mục gốc với Python 3.11+ và Node.js 22+. Không gọi mạng khi dựng chỉ mục.
+
+```sh
+python -X utf8 tools/build.py
+node tests/search.cjs
+python -X utf8 tools/package.py
+python -m pip install playwright==1.55.0
+python -m playwright install chromium
+python tests/browser.py
+```
+
+Trên Windows có .NET SDK 8, sau bước đóng gói chạy `dotnet publish windows/goNom.csproj -c Release -r win-x64 -o build/windows`. Tùy chọn `--check` kiểm tra việc giải nén dữ liệu tích hợp. Kiểm tra tự động không thay thế trải nghiệm trên máy Windows thật. Các phép thử dùng chung dữ liệu trong web. Giữ các giấy phép đi kèm khi phân phối.
+
+---
+
 # rime-ime-han-nom-data
 
 Han Nom Telex schema and dictionary data for Rime (https://rime.im).

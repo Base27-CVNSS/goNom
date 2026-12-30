@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "goNôm · Bộ gõ Hán Nôm",
+  "version": "2.0.0",
+  "description": "Gõ Quốc ngữ, Telex, VNI và tra chữ Hán Nôm ngay trong trình duyệt. Dữ liệu có sẵn ngoại tuyến.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["https://huggingface.co/*","https://cvnss-tudienhanviet.hf.space/*"],
+  "action": {"default_title": "Mở goNôm", "default_popup": "index.html?popup"},
+  "commands":{"_execute_action":{"suggested_key":{"default":"Alt+Shift+N"}}},
+  "icons":{"16":"web/icon16.png","48":"web/icon48.png","128":"web/icon128.png"}
+}

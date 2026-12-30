@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#184d43">
+<meta name="description" content="Soạn thảo và đối chiếu chữ Hán Nôm bằng Quốc ngữ, Telex, VNI, Thương Hiệt, Ngũ Bút và song phím.">
+<title>goNôm · Bộ gõ và kho Hán Nôm</title>
+<link rel="icon" href="web/seal.svg">
+<link rel="stylesheet" href="web/style.css">
+<script src="web/words.js" defer></script>
+<script src="web/meta.js" defer></script>
+<script src="web/codes.js" defer></script>
+<script src="web/cv.js" defer></script>
+<script src="web/parts.js" defer></script>
+<script src="web/engine.js" defer></script>
+<script src="web/cvnss.js" defer></script>
+<script src="web/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="#go"><img src="web/seal.svg" width="39" height="39" alt="">goNôm</a>
+<nav aria-label="Chức năng"><a href="#go" data-icon="keyboard">Bộ gõ</a><a href="#kho" data-icon="book">Kho Hán Nôm</a><a href="#hoc" data-icon="tree">Cấu tạo chữ</a><a href="#tai" data-icon="download">Tải về</a></nav>
+<div class="status" id="status">Đang nạp…</div><button id="openTab" class="popupOnly" data-icon="open">Mở rộng</button>
+</div></header>
+<main class="wrap">
+<div class="hero"><div><h1 id="title">Bộ gõ Hán Nôm</h1><p id="lead">Nhập âm Quốc ngữ hoặc mặt chữ để tìm, xem cấu tạo và soạn văn bản.</p></div></div>
+<div id="workspace">
+<div class="searchline">
+<div class="lookup"><i data-icon="search"></i><input type="search" spellcheck="false" id="query" value="trời" aria-label="Âm đọc, mã gõ hoặc mặt chữ" placeholder="Gõ âm đọc, chữ hoặc U+215F6…" autocomplete="off"><kbd>/</kbd>
+<select id="mode" aria-label="Kiểu gõ"><option value="auto">Tự động</option><option value="direct">Quốc ngữ</option><option value="telex">Telex</option><option value="vni">VNI</option><option value="c">Thương Hiệt</option><option value="w">Ngũ Bút 86</option><option value="s">Song phím</option></select></div>
+<button class="primary" id="insert" data-icon="plus">Chèn chữ</button>
+</div>
+<div class="toolbar samples"><span>Thử gõ</span><div id="samples"></div><label class="check"><input type="checkbox" id="broad" checked>Mở rộng gợi ý</label></div>
+<div class="columns">
+<div class="left">
+<section class="panel candidates">
+<div class="toolbar"><h2>Gợi ý <b id="count" aria-live="polite"></b></h2><span class="spacer"></span><div class="segment" id="sizes" aria-label="Số gợi ý mỗi trang"><button>10</button><button>50</button><button>100</button></div></div>
+<div id="grid"></div>
+<div class="toolbar bottom"><span class="hint" id="hint">Dùng ← → để chọn · Enter để chèn</span><div class="pager" id="pager"></div></div>
+</section>
+<section class="panel editor">
+<div class="toolbar"><h2>Soạn thảo</h2><span class="spacer"></span><button class="bare" id="undo" aria-label="Hoàn tác" title="Hoàn tác" data-icon="undo"></button><button class="bare" id="saveText" title="Lưu tệp TXT" aria-label="Lưu văn bản" data-icon="download"></button><button class="soft" id="copyText" data-icon="copy">Sao chép</button></div>
+<textarea id="editor" rows="2" spellcheck="false" placeholder="Chữ đã chọn sẽ xuất hiện ở đây…" aria-label="Văn bản Hán Nôm"></textarea>
+<div class="toolbar bottom"><span id="length"></span><button class="popupOnly primary" id="push" data-icon="open">Chèn vào trang</button><button class="bare" id="clear">Xóa hết</button></div>
+</section>
+</div>
+<section id="detail" class="panel detail" aria-label="Chi tiết chữ"></section>
+</div>
+<section class="panel tablepanel" id="tablepanel">
+<div class="toolbar"><h2>Bảng đối chiếu</h2><span class="spacer"></span><select id="filter" aria-label="Lọc kết quả"><option value="">Tất cả mục</option><option value="han">Có âm Hán Việt</option><option value="nom">Nôm có chú giải</option><option value="notes">Có chú giải</option><option value="phrase">Cụm từ</option><option value="saved">Đã lưu</option></select></div>
+<div class="scroll"><table><thead><tr><th>Chữ</th><th>Âm đọc</th><th>Âm Hán Việt</th><th>Cách dùng / cấu tạo</th><th>Xuất xứ</th><th>Nghĩa chữ Hán</th></tr></thead><tbody id="results"></tbody></table></div>
+<div class="toolbar bottom"><span id="range"></span><div class="pager" id="tablePager"></div></div>
+</section>
+<div id="library">
+<section class="panel prose"><h2>Từ điển Hán Việt · CVNSS</h2><p>Nạp một lần để bổ sung âm và nghĩa từ Hugging Face. Dữ liệu lưu trong trình duyệt này. Chữ bạn gõ và bản thảo luôn ở trên máy.</p>
+<div class="actions"><button id="fetchDict" class="primary" data-icon="download">Nạp từ CVNSS</button><label class="soft file">Nhập dictionaryData.js<input type="file" id="importDict" accept=".js,.json,.txt"></label><a href="https://huggingface.co/spaces/CVNSS/tudienHanViet" target="_blank" rel="noopener">Mở từ điển ↗</a></div>
+<p id="dictStatus" role="status"></p></section>
+<section class="panel prose"><h2>Sổ tay của bạn</h2><p>Đánh dấu chữ ở khung chi tiết. Xuất tệp JSON để chuyển mục đã lưu, kiểu gõ và cỡ trang giữa các bản. Không kèm nội dung soạn thảo.</p><div id="savedList" class="actions"></div><div class="actions"><button id="export" class="soft">Xuất sổ tay</button><label class="soft file">Nhập sổ tay<input type="file" id="import" accept=".json"></label></div></section>
+</div>
+</div>
+<div id="learn" class="prose" hidden>
+<section class="panel"><h2>Một mặt chữ có thể có nhiều cách dùng</h2>
+<p>Trước hết, đọc cả câu để xác định tiếng được ghi và nghĩa của tiếng ấy. So sánh hai yếu tố này với âm và nghĩa Hán của mặt chữ. Sau đó mới xét phần nào gợi âm, phần nào gợi nghĩa. Mã Unicode, bộ thủ hay số nét riêng lẻ đều chưa đủ để kết luận.</p>
+<div id="compare" class="actions"></div>
+<p>Chẳng hạn, trong “mạt thế”, 末 giữ nghĩa cuối. Cũng chữ 末 ấy, khi đọc “mắt” trong “con mắt”, người viết mượn âm gần đúng. Với 坦, cách đọc “thản” trong “bình thản” và “đất” trong “đất trời” còn cho thấy hai chữ có thể trùng hình.</p>
+</section>
+<div id="lessons"></div>
+<section class="panel"><h2>Cách đọc bảng đối chiếu</h2>
+<p><strong>Âm đọc</strong> là tiếng ứng với mục đang xem. <strong>Âm Hán Việt</strong> thuộc chữ Hán cùng hình, nếu có. Với 𡗶, thiên và thượng là âm của hai thành phần. Ô trống hiển thị dấu gạch ngang khi chưa có dữ liệu phù hợp.</p>
+<p><strong>Chú giải</strong> áp dụng cho đúng cặp chữ và âm đọc. Các nhãn “tự dạng Hán”, “tự dạng Nôm” và “dùng chung” chỉ là thông tin danh mục. Ký hiệu ⿰ chỉ hai phần trái–phải, ⿱ chỉ trên–dưới, ⿴ chỉ bao quanh. Dấu ? chỉ phần chưa xác định. Phân tích chữ Hán theo Make Me a Hanzi được trình bày riêng.</p>
+<p>Tham khảo <a href="https://nomfoundation.org/Conf2006/NQHong_GiaithuyetNom.pdf" target="_blank" rel="noopener">Nguyễn Quang Hồng (NQH), Giới thuyết về chữ Hán chữ Nôm trong tác phẩm văn Nôm ↗</a>, <a href="https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai" target="_blank" rel="noopener">Tự điển chữ Nôm dẫn giải ↗</a> và <a href="https://github.com/Base27-CVNSS/goNom/blob/main/SOURCES.md" target="_blank" rel="noopener">nguồn từng bộ dữ liệu ↗</a>.</p>
+</section></div>
+<div id="downloads" class="prose" hidden>
+<div class="install">
+<section class="panel"><h2 data-icon="keyboard">Chrome &amp; Edge</h2><p>Giải nén gói tiện ích. Mở chrome://extensions hoặc edge://extensions, bật chế độ nhà phát triển, chọn tải tiện ích đã giải nén rồi chọn thư mục có manifest.json.</p><p>Đặt con trỏ ở ô văn bản trên một trang web, mở tiện ích và chọn “Chèn vào trang”. Với trang hạn chế quyền, dùng Sao chép.</p><a class="primary" data-download="goNom-Extension.zip">Tải tiện ích ZIP</a></section>
+<section class="panel"><h2 data-icon="screen">Windows 10 / 11</h2><p>Giải nén toàn bộ gói x64 rồi mở goNom.exe. Dữ liệu, phông chữ và giao diện đi cùng ứng dụng. Đây là bản thử nghiệm chưa ký số, dùng trong cửa sổ riêng.</p><p>Ứng dụng cần Microsoft Edge WebView2 Runtime. Có thể mở index.html khi máy chưa cài Runtime.</p><a class="primary" id="winLink">Bản Windows x64</a></section>
+<section class="panel"><h2 data-icon="book">Web ngoại tuyến</h2><p>Tải gói, giải nén và mở index.html. Bản web trực tuyến tự lưu tài nguyên sau lần nạp thành công. Kiểm tra trạng thái ngoại tuyến trước khi ngắt mạng.</p><p>Để chuyển sổ tay giữa các máy, dùng Xuất và Nhập trong Kho Hán Nôm.</p><a class="primary" data-download="goNom-Offline.zip">Tải bản ngoại tuyến</a></section>
+</div>
+<section class="panel"><h2>Gõ nhanh</h2><p>Gõ <b>trowif</b> để tra trời, <b>bang82</b> để tra bằng. Thử <b>AB</b> ở Thương Hiệt, <b>JE</b> ở Ngũ Bút hoặc <b>MK</b> ở Song phím để tìm 明. Dùng mũi tên để chọn, Enter để chèn và Page Up / Page Down để đổi trang. Alt + 1 đến 9 chèn nhanh.</p><p>Trên máy đã cài UniKey hoặc EVKey, chọn Quốc ngữ khi bộ gõ bên ngoài đang bật. Nếu muốn gõ trực tiếp Telex hay VNI trong goNôm, hãy chuyển bộ gõ ngoài về tiếng Anh.</p><a href="https://github.com/Base27-CVNSS/goNom#rime-ime-han-nom-data" target="_blank" rel="noopener">Cài Rime để gõ trong ứng dụng khác ↗</a></section>
+</div>
+<noscript>Cần bật JavaScript để tra cứu.</noscript>
+</main>
+<footer class="wrap"><span>goNôm · Long Ngo</span><a href="https://github.com/Base27-CVNSS/goNom" target="_blank" rel="noopener">Mã nguồn ↗</a><a href="https://github.com/Base27-CVNSS/goNom/blob/main/SOURCES.md" target="_blank" rel="noopener">Nguồn và giấy phép ↗</a></footer>
+<div id="toast" role="status" hidden></div>
+</body></html>

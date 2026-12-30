@@ -1,0 +1,72 @@
+name: goNom · đồng bộ ba bản
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 tools/build.py && python3 tools/package.py && git diff --exit-code --stat web data sw.js
+      - run: node tests/search.cjs
+      - run: pip install playwright==1.55.0 && python -m playwright install chromium
+      - run: python tests/browser.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: views
+          path: build/*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser
+          path: downloads/*.zip
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: python -X utf8 tools/package.py
+      - run: dotnet publish windows/goNom.csproj -c Release -r win-x64 -o build/windows
+      - name: Verify embedded offline application
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "$PWD/build/windows/goNom.exe" -ArgumentList '--check' -PassThru -Wait
+          if ($p.ExitCode -ne 0) {throw "Offline payload check failed"}
+          Compress-Archive -Path build/windows/* -DestinationPath downloads/goNom-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: downloads/goNom-Windows-x64.zip
+  release:
+    needs: [windows, web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'browser'
+          merge-multiple: true
+          path: packages
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: packages
+      - name: Publish tested build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd packages
+          sha256sum *.zip > SHA256SUMS.txt
+          gh release create "v2.0.${GITHUB_RUN_NUMBER}" --repo "$REPO" --target "$GITHUB_SHA" --title "goNôm 2 · build ${GITHUB_RUN_NUMBER}" --notes 'Gói thử nghiệm. EXE x64 chưa ký số. Giữ cảnh báo của hệ điều hành. Nguồn và giấy phép kèm trong từng bản.' *.zip SHA256SUMS.txt

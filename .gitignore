@@ -6,3 +6,8 @@ default.custom.yaml
 installation.yaml
 *.bak-*
 *.log
+
+__pycache__/
+downloads/
+windows/bin/
+windows/obj/
