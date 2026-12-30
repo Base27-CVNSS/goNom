@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     pg.locator('a[href="#hoc"]').click()
     pg.locator('#lessons button').first.click()
     pg.wait_for_function("location.hash==='#go'")
-    assert 'Mượn âm và nghĩa' in pg.locator('#detail').inner_text()
+    pg.locator('#detail').get_by_text('Mượn âm và nghĩa',exact=True).wait_for()
     context.set_offline(True)
     pg.reload()
     pg.wait_for_selector('.tile')
