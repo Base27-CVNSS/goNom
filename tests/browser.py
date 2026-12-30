@@ -44,9 +44,13 @@ with sync_playwright() as pw:
     pg.locator('#lessons button').first.click()
     pg.wait_for_function("location.hash==='#go'")
     pg.locator('#detail').get_by_text('Mượn âm và nghĩa',exact=True).wait_for()
+    pg.wait_for_function('!!navigator.serviceWorker.controller')
+    print('SW',pg.url,pg.evaluate('navigator.serviceWorker.controller.scriptURL'))
     context.set_offline(True)
     pg.reload()
     pg.wait_for_selector('.tile')
+    pg.goto(base+'index.html#kho')
+    pg.wait_for_selector('#grid .tile')
     assert not errors,errors
     pg.goto(Path('build/Offline/index.html').resolve().as_uri())
     pg.wait_for_selector('.tile')

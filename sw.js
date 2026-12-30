@@ -1,6 +1,6 @@
 'use strict';
 const prefix='goNom:'+self.registration.scope+':';
-const cacheName=prefix+'e676e09cfe65f46';
+const cacheName=prefix+'4f4afec895cc460';
 const paths=["index.html", "web/app.js", "web/codes.js", "web/cv.js", "web/cvnss.js", "web/engine.js", "web/fonts/BeVietnamPro-Regular.ttf", "web/fonts/BeVietnamPro-SemiBold.ttf", "web/fonts/GoNomSerif.woff2", "web/fonts/NNVKhaiNom.woff2", "web/fonts/NNVKhaiNomExt.woff2", "web/fonts/NomNaTong-ExtBG.woff2", "web/grid.svg", "web/icon128.png", "web/icon16.png", "web/icon48.png", "web/meta.js", "web/parts.js", "web/river.svg", "web/seal.svg", "web/style.css", "web/words.js"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
@@ -14,6 +14,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
- const file=url.href.slice(self.registration.scope.length).split('?')[0]||'index.html';
+ const localPath=url.pathname.slice(new URL(self.registration.scope).pathname.length);
+ const file=localPath||'index.html';
  if(paths.includes(file))e.respondWith(caches.open(cacheName).then(async c=>(await c.match(new URL(file,self.registration.scope).href))||fetch(e.request)));
 });

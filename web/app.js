@@ -219,10 +219,12 @@ function navigate(){
  all('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));
  $('workspace').hidden=!['go','kho'].includes(route);$('learn').hidden=route!=='hoc';$('downloads').hidden=route!=='tai';$('library').hidden=route!=='kho';
  document.querySelector('.editor').hidden=route==='kho';
+ $('jumpLibrary').hidden=route!=='kho';
  $('insert').textContent=route==='go'?'Chèn chữ':'Chèn vào bản gõ';$('insert').prepend(icon('plus'));
  if(!$('workspace').hidden)render(items[cursor]?.id);
  window.scrollTo(0,0);
 }
+$('jumpLibrary').onclick=()=>$('library').scrollIntoView({block:'start'});
 window.onhashchange=navigate;
 $('openTab').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('index.html')+location.hash});
 $('push').onclick=async()=>{

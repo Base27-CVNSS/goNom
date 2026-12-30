@@ -24,7 +24,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
  if(e.request.method!=='GET'||!url.href.startsWith(self.registration.scope))return;
- const file=url.href.slice(self.registration.scope.length).split('?')[0]||'index.html';
+ const localPath=url.pathname.slice(new URL(self.registration.scope).pathname.length);
+ const file=localPath||'index.html';
  if(paths.includes(file))e.respondWith(caches.open(cacheName).then(async c=>(await c.match(new URL(file,self.registration.scope).href))||fetch(e.request)));
 });
 """%(version,json.dumps(assets)),encoding='utf8')
