@@ -38,6 +38,43 @@ with sync_playwright() as pw:
     pg.locator('#filter').select_option('saved')
     assert pg.locator('#results tr').count()==1
     pg.locator('#filter').select_option('')
+    pg.locator('#query').fill('trời đất')
+    assert '𡗶坦' in pg.locator('#witnessKey').text_content()
+    assert 'Chinh phụ ngâm' in pg.locator('#witness').inner_text()
+    pg.locator('.tile').nth(1).click()
+    assert 'Chỉ trùng âm' in pg.locator('#witness').inner_text()
+    pg.locator('#query').fill('nhân nghĩa')
+    pg.locator('#work').select_option(label='Bình Ngô đại cáo')
+    assert 'dòng 3' in pg.locator('#witness').inner_text()
+    assert pg.locator('#witness .occurrence a').first.get_attribute('href').endswith('oldid=205842')
+    pg.locator('#work').select_option('')
+    pg.locator('#query').fill('trời')
+    for route in ('kho','nguon','hoc','tai'):
+        pg.goto(base+'#'+route)
+        pg.wait_for_function("r=>document.body.dataset.view===r",arg=route)
+        for width in (320,390,610,768,920,1024,1440):
+            pg.set_viewport_size(dict(width=width,height=870))
+            assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth'),(route,width)
+            if width in [390,1440] and route in ['kho','nguon']:
+                pg.screenshot(path='build/'+route+str(width)+'.png')
+    pg.goto(base+'#nguon')
+    pg.locator('#findRepo').fill('85')
+    assert pg.locator('.entry').count()==1
+    assert 'xulytiengviet/goNom' in pg.locator('.entry h3').inner_text()
+    pg.locator('.entry button').click()
+    pg.locator('#catalogReset').click()
+    pg.locator('#quality').select_option('saved')
+    assert pg.locator('.entry').count()==1
+    pg.locator('#catalogReset').click()
+    pg.locator('#layer').select_option('5')
+    pg.locator('#category').select_option('ime')
+    assert '25 mục' in pg.locator('#catalogSummary').inner_text()
+    with pg.expect_download() as dl:
+        pg.locator('#catalogCsv').click()
+    assert len(Path(dl.value.path()).read_text(encoding='utf-8-sig').splitlines())==26
+    assert pg.locator('nav a[href*="nomlang"]').count()==1
+    assert 'NNC. Trần Tư Bình - CVNSS4.0' in pg.locator('footer').inner_text()
+    pg.locator('nav a[href="#kho"]').click()
     pg.locator('#query').fill('末')
     assert 'mắt' in pg.locator('#results').inner_text()
     pg.locator('a[href="#hoc"]').click()
@@ -51,6 +88,9 @@ with sync_playwright() as pw:
     pg.wait_for_selector('.tile')
     pg.goto(base+'index.html#kho')
     pg.wait_for_selector('#grid .tile')
+    assert 'Truyện Kiều' in pg.locator('#witness').inner_text()
+    pg.goto(base+'index.html#nguon')
+    pg.wait_for_selector('.entry')
     assert not errors,errors
     pg.goto(Path('build/Offline/index.html').resolve().as_uri())
     pg.wait_for_selector('.tile')

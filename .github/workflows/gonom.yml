@@ -69,4 +69,4 @@ jobs:
         run: |
           cd packages
           sha256sum *.zip > SHA256SUMS.txt
-          gh release create "v2.0.${GITHUB_RUN_NUMBER}" --repo "$REPO" --target "$GITHUB_SHA" --title "goNôm 2 · build ${GITHUB_RUN_NUMBER}" --notes 'Gói thử nghiệm. EXE x64 chưa ký số. Giữ cảnh báo của hệ điều hành. Nguồn và giấy phép kèm trong từng bản.' *.zip SHA256SUMS.txt
+          gh release create "v2.1.${GITHUB_RUN_NUMBER}" --repo "$REPO" --target "$GITHUB_SHA" --title "goNôm 2 · build ${GITHUB_RUN_NUMBER}" --notes 'Gói thử nghiệm. EXE x64 chưa ký số. Giữ cảnh báo của hệ điều hành. Nguồn và giấy phép kèm trong từng bản.' *.zip SHA256SUMS.txt

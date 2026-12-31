@@ -2,6 +2,7 @@
 (()=>{
 const $=id=>document.getElementById(id),all=sel=>[...document.querySelectorAll(sel)],G=GoNom;
 const paths={
+ code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
  keyboard:'M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M5 12h1m3 0h1m3 0h1m3 0h1M8 15h8',
  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6v14',
  tree:'M9 3h6v5H9zM12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z',
@@ -47,15 +48,83 @@ function refreshMarks(){
 }
 function jump(x){
  filter.value='';mode.value='auto';query.value=x.c;
- if(location.hash!=='#go')location.hash='go';
+ if(route!=='kho'&&location.hash!=='#go')location.hash='go';
+ work.value='';
  render(x.id);window.scrollTo(0,0);
 }
 function samples(){
  let ex={c:['AB','L','ETLO'],w:['JE','KHK','IAKW'],s:['MK','VS','HJ'],vni:['tro72i','bang82','nuoc71','vie65t'],telex:['trowif','bawngf','nuowcs','vieetj']};
- $('samples').replaceChildren(...(ex[mode.value]||['trời','đất','trăng','nước','một','末','Việt Nam']).map(t=>button(t,()=>{query.value=t;filter.value='';render();query.select()})));
+ $('samples').replaceChildren(...(ex[mode.value]||(route==='kho'?['trời','người ta','trời đất','nhân nghĩa','Việt Nam','末']:['trời','đất','trăng','nước','một','末','Việt Nam'])).map(t=>button(t,()=>{query.value=t;filter.value='';work.value='';render();query.select()})));
 }
 function toolbar(title){const d=el('div','toolbar');d.append(el('h2','',title),el('span','spacer'));return d}
+const W=GoNomWorks,work=$('work');
+for(const group of W.groups)work.append(new Option(group,group));
+function workName(){return route==='kho'?work.value:''}
+function provenance(x){return W.get(x,workName())}
+function linkTo(src,t){
+ const a=el('a','',t+' ↗');a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';
+ a.onclick=e=>e.stopPropagation();
+ a.title=[src.title,src.by,src.edition,src.place].filter(Boolean).join(' · ');
+ return a;
+}
+function firstEvidence(x){
+ const {hits,readings,dict}=provenance(x),head=hits[0]||readings[0]||dict;
+ const txt=hits.length?'Khớp chữ và âm':readings.length?'Chỉ trùng âm':'Mục từ điển';
+ return {head,txt,css:hits.length?'match':readings.length?'variant':'fallback',total:(hits.length||readings.length)};
+}
+function brief(x){
+ const {head,txt,css,total}=firstEvidence(x),box=el('div','origin '+css);
+ if(!head){box.textContent='Chưa tìm thấy dẫn chứng';return box}
+ box.append(linkTo(head,head.title),el('small','',txt+' · '+head.place));
+ if(head.id<4)box.append(el('small','edition',head.edition));
+ if(total>1)box.append(el('small','more','+'+(total-1)+' nguồn khác'));
+ return box;
+}
+function showWitness(x){
+ const view=$('witness'),body=$('witnessBody');
+ view.hidden=!x||route!=='kho';
+ $('sourceLegend').hidden=view.hidden;
+ if(view.hidden)return;
+ const {hits,readings,dict}=provenance(x);
+ $('witnessKey').textContent=x.c+(x.r?' · '+x.r:'');
+ body.replaceChildren();
+ const renderHits=(data,exact)=>{
+   const block=el('div','evidenceList '+(exact?'match':'variant'));
+   const intro=el('div','leadline');
+   intro.append(el('b','',exact?'Khớp chữ và âm':'Chỉ trùng âm'),el('span','',data.length+' nguồn'));
+   block.append(intro);
+   if(!exact)block.append(el('p','caution','Có “'+x.r+'” trong bản Quốc ngữ. Chưa xác nhận bản này dùng '+x.c+'.'));
+   const more=el('details','otherSources');
+   const cap=exact?3:1;
+   const first=[],rest=[],seen=new Set();
+   for(const src of data){(seen.has(src.title)?rest:first).push(src);seen.add(src.title)}
+   data=first.concat(rest);
+   if(data.length>cap)more.append(el('summary','','Xem thêm '+(data.length-cap)+' nguồn'));
+   data.forEach((src,i)=>{
+     const entry=el('div','occurrence'),label=el('div');
+     label.append(linkTo(src,src.title),el('small','',[src.by,src.edition].filter(Boolean).join(' · ')));
+     entry.append(label,el('span','locator',src.place));
+     (i<cap?block:more).append(entry);
+   });
+   if(data.length>cap)block.append(more);
+   return block;
+ };
+ if(hits.length)body.append(renderHits(hits,true));
+ else if(!readings.length)body.append(el('p','caution','Chưa tìm thấy dẫn chứng trong các tác phẩm đã đối chiếu. Có thể kiểm tra phần dữ liệu tra cứu dưới đây.'));
+ if(readings.length){
+   const variants=renderHits(readings,false);
+   if(hits.length){
+     const box=el('details','otherSources');box.append(el('summary','','Bản khác chỉ trùng âm ('+readings.length+')'),variants);body.append(box);
+   }else body.append(variants);
+ }
+ if(dict){
+   const lookup=el('div','dictionary');
+   lookup.append(el('span','','Mục từ điển'),linkTo(dict,dict.title+' · '+dict.place),el('small','',dict.by));
+   body.append(lookup);
+ }else if(!hits.length&&!readings.length)body.append(el('p','caution','Chưa có mục từ tương ứng.'));
+}
 function showDetail(x){
+ showWitness(x);
  const d=$('detail');d.replaceChildren();
  if(!x){d.append(el('h2','','Chi tiết chữ'),el('p','empty','Chọn một gợi ý để xem cách đọc và cấu tạo.'));return}
  const info=G.explain(x),top=toolbar('Chi tiết chữ');
@@ -74,7 +143,8 @@ function showDetail(x){
  pair('Âm Hán Việt',info.hv,info.hs);
  pair('Nghĩa Hán',info.meaning?.slice(0,210)+(info.meaning?.length>210?'…':''),info.ms);
  if(info.meta)pair('Bộ / số nét',[info.meta[1],info.meta[2]&&info.meta[2]+' nét'].filter(Boolean).join(' · '),'Nôm Na Việt');
- pair('Xuất xứ',info.origin.split(' / ')[0]);
+ const row=el('div'),dd=el('dd');
+ dd.append(brief(x));row.append(el('dt','','Xuất xứ'),dd);dl.append(row);
  const note=el('div','note');note.append(el('b','',info.parts?'Cấu trúc cụm từ':'Cách nhận diện'),el('span','',info.why));
  if(info.structure)note.append(el('p','',info.structure+' · Make Me a Hanzi'));
  d.append(dl,note);
@@ -124,15 +194,21 @@ function draw(){
   const i=begin+k,info=G.explain(x),b=button('',()=>select(i),'tile');
   b.ondblclick=()=>insert(x);b.title=(x.r||x.c)+' · '+info.kind;
   const glyph=el('span','glyph',x.c),n=G.split(x.c).length;
+  if(route==='kho'&&W.matches(x).length){
+   b.classList.add('hasSource');b.title+=' · Có dẫn chứng';b.append(el('span','diamond','◆'));
+  }
   if(n>=3)glyph.style.fontSize=(n===3?22:n===4?19:15)+'px';
   if(k<9)b.append(el('small','',k+1));
   b.append(glyph,el('span','reading',x.r||'—'));grid.append(b);
   const tr=el('tr'),cell=el('td');
-  tr.onclick=()=>{select(i);$('detail').scrollIntoView({block:'nearest'})};
-  cell.append(button(x.c,null));tr.append(cell,el('td','',x.r||'—'),el('td','',info.hv||'—'),el('td','',info.kind),el('td','',info.origin));
+  tr.onclick=()=>{select(i);$(route==='kho'?'witness':'detail').scrollIntoView({block:'nearest'})};
+  cell.append(button(x.c,null));tr.append(cell,el('td','',x.r||'—'),el('td','',info.hv||'—'),el('td','',info.kind));
+  const origin=el('td');origin.append(brief(x));tr.append(origin);
   const meaning=el('td','',info.meaning?info.meaning.slice(0,115)+(info.meaning.length>115?'…':''):'—');
   if(info.ms)meaning.append(el('small','',info.ms));
-  tr.append(meaning);body.append(tr);
+  tr.append(meaning);
+  [...tr.children].forEach((td,j)=>td.dataset.label=document.querySelectorAll('thead th')[j].textContent);
+  body.append(tr);
  });
  for(const b of $('sizes').children){b.classList.toggle('on',Number(b.textContent)===size);b.setAttribute('aria-pressed',Number(b.textContent)===size)}
  pager('pager');pager('tablePager');
@@ -143,11 +219,22 @@ function render(prefer){
  if(route==='kho'&&!query.value.trim())items=G.index;
  switch(filter.value){
  case 'saved':items=markRows();break;
+ case 'exact':items=items.filter(x=>W.matches(x).length);break;
+ case 'sound':items=items.filter(x=>!W.matches(x).length&&W.soundsLike(x).length);break;
+ case 'dict':items=items.filter(x=>!W.matches(x).length&&!W.soundsLike(x).length);break;
  case 'han':items=items.filter(x=>x.b&96||NOM_META.han[x.c]||NOM_META.hv[x.c]||G.online.get(x.c)?.readings.length);break;
  case 'nom':items=items.filter(x=>NOM_META.notes[x.id]&&NOM_META.notes[x.id][0]!=='Hán');break;
  case 'notes':items=items.filter(x=>NOM_META.notes[x.id]);break;
  case 'phrase':items=items.filter(x=>x.r.includes(' '));break;
  }
+ if(workName())items=items.filter(x=>work.value==='*'?W.matches(x).length:W.inWork(x,work.value));
+ if(route==='kho'&&result.q&&filter.value!=='saved'){
+   // Only reorder within the identical query, keeping the keyboard's priorities intact.
+   const prefix=items.findIndex(t=>t.r!==result.q&&t.c!==result.q);
+   const n=prefix<0?items.length:prefix;
+   if(n>1)items=items.slice(0,n).sort((x,y)=>W.matches(y).length-W.matches(x).length).concat(items.slice(n));
+ }
+ $('browse').textContent=workName()?'Xem toàn bộ mục khớp':'Duyệt toàn bộ kho';
  cursor=prefer?Math.max(0,items.findIndex(x=>x.id===prefer)):0;page=Math.floor(cursor/size);samples();draw();
 }
 function snapshot(){undo.push([editor.value,editor.selectionStart,editor.selectionEnd]);if(undo.length>45)undo.shift()}
@@ -192,7 +279,11 @@ query.onkeydown=e=>{
 };
 document.onkeydown=e=>{if(e.key==='/'&&!['INPUT','TEXTAREA'].includes(e.target.tagName)&&!$('workspace').hidden){e.preventDefault();query.focus();query.select()}};
 mode.onchange=broad.onchange=()=>{save();render();query.focus()};
-filter.onchange=()=>render();
+filter.onchange=()=>{if(['dict','sound'].includes(filter.value))work.value='';render()};
+work.onchange=()=>{filter.value='';render()};
+$('browse').onclick=()=>{query.value='';filter.value='';render();query.focus({preventScroll:true})};
+$('toWitness').onclick=()=>$('witness').scrollIntoView({block:'start'});
+$('jumpTable').onclick=e=>{e.preventDefault();$('tablepanel').scrollIntoView({block:'start'})};
 for(const b of $('sizes').children)b.onclick=()=>{size=Number(b.textContent);page=Math.floor(cursor/size);save();draw()};
 const lessons=[
  ['Mượn âm và nghĩa','Giữ cả âm lẫn nghĩa Hán, hoặc dùng âm đã biến đổi.','才|tài','命|mệnh','肝|gan'],
@@ -211,15 +302,87 @@ for(const [name,desc,...ex] of lessons){
  const box=el('section','panel'),list=el('div','actions');list.append(...ex.map(itemButton));box.append(el('h2','',name),el('p','',desc),list);$('lessons').append(box);
 }
 $('compare').append(...['末|mạt','末|mắt','末|mặt','末|mất','坦|thản','坦|đất'].map(itemButton));
-const pages={go:['Bộ gõ Hán Nôm','Nhập âm Quốc ngữ hoặc mặt chữ để tìm, xem cấu tạo và soạn văn bản.'],kho:['Kho Hán Nôm','Tra theo âm, mặt chữ hoặc mã Unicode. Xóa ô tìm để duyệt toàn bộ kho.'],hoc:['Cấu tạo chữ','Phân biệt chữ Hán, chữ Hán mượn dùng và chữ Nôm tự tạo.'],tai:['Tải goNôm','Một bộ dữ liệu cho trình duyệt và Windows.']};
+const {rows:resources,cats,layers,checked}=NOM_RESOURCES;
+const foldTerm=s=>G.fold(G.norm(s));
+const catalogLabels={public:'GitHub công khai',related:'Kho liên quan',other:'Nguồn khác',unknown:'Cần xác minh'};
+const bookmarks='goNom-resources-v1';
+let shelf=new Set(),currentList=[],shelfPage=0;
+try{shelf=new Set(JSON.parse(read(bookmarks)))}catch{}
+for(const [i,[label]] of layers.entries())$('layer').append(new Option(label,String(i)));
+function categoryOptions(){
+ const layer=$('layer').value;
+ const subset=layer===''?Object.keys(cats):layers[layer][1];
+ $('category').replaceChildren(new Option('Cả '+subset.length+' chủ đề',''),...subset.map(c=>new Option(cats[c],c)));
+}
+categoryOptions();
+const catalogIndex=resources.map(r=>{
+ const level=layers.findIndex(l=>l[1].includes(r.c));
+ return {...r,level,term:foldTerm([r.n,r.r,r.d,r.region||'',cats[r.c],layers[level][0],r.target||''].join(' '))};
+});
+const totals=key=>resources.filter(r=>r.status===key).length;
+$('audit').textContent='500 mục · '+totals('public')+' mục dẫn thẳng tới kho GitHub công khai · '+totals('related')+' mục có kho liên quan · '+totals('other')+' nguồn khác · '+totals('unknown')+' mục cần xác minh. Kiểm tra ngày '+checked+'.';
+function renderCatalog(){
+ const layer=$('layer').value,category=$('category').value,state=$('quality').value,term=foldTerm($('findRepo').value);
+ currentList=catalogIndex.filter(r=>
+  (layer===''||r.level===Number(layer))&&(!category||category===r.c)&&
+  (!state||(state==='saved'?shelf.has(r.n):state==='duplicate'?r.same:r.status===state))&&
+  (!term||(/^#?\d+$/.test(term)?r.n===Number(term.replace('#','')):term.split(' ').every(w=>r.term.includes(w))))
+ );
+ const per=12,count=currentList.length,pages=Math.max(1,Math.ceil(count/per));
+ shelfPage=Math.min(shelfPage,pages-1);
+ const first=shelfPage*per,cards=$('catalogCards');
+ $('catalogSummary').textContent=(count?(first+1)+'–'+Math.min(first+per,count)+' / '+count:'0')+' mục · '+shelf.size+' đã đánh dấu';
+ $('catalogCsv').disabled=!count;
+ cards.replaceChildren();
+ if(!count)cards.append(el('p','empty','Chưa có mục phù hợp. Hãy đổi từ khóa hoặc đặt lại bộ lọc.'));
+ for(const item of currentList.slice(first,first+per)){
+   const card=el('article','entry'),title=el('div','toolbar'),foot=el('div','entryFoot');
+   const saved=shelf.has(item.n);
+   const bookmark=button('',()=>{
+     if(saved)shelf.delete(item.n);else shelf.add(item.n);
+     try{localStorage.setItem(bookmarks,JSON.stringify([...shelf]))}catch{tell('Chỉ lưu được trong phiên này')}
+     renderCatalog();
+   },'bare','star',(saved?'Bỏ đánh dấu ':'Đánh dấu ')+item.r);
+   bookmark.setAttribute('aria-pressed',saved);
+   title.append(el('small','','#'+item.n+' · L'+(item.level+1)+' · '+cats[item.c]),bookmark);
+   card.append(title,el('h3','',item.r),el('p','',item.d));
+   if(item.same)card.append(el('small','','Cùng địa chỉ gốc với #'+item.same));
+   if(item.status==='related')card.append(el('small','','Kho liên quan · '+item.target));
+   const url=item.url||'https://github.com/search?type=repositories&q='+encodeURIComponent(item.r.split('/').at(-1));
+   const link=linkTo({url,title:item.r,by:catalogLabels[item.status]},item.url?'Mở nguồn':'Tìm lại');
+   foot.append(el('span',item.status,catalogLabels[item.status]),link);
+   card.append(foot);cards.append(card);
+ }
+ function move(inc){shelfPage+=inc;renderCatalog();$('catalogSummary').scrollIntoView({block:'start'})}
+ const prev=button('',()=>move(-1),'','left','Trang nguồn trước'),next=button('',()=>move(1),'','right','Trang nguồn sau');
+ prev.disabled=shelfPage===0;next.disabled=shelfPage+1>=pages;
+ $('catalogPager').replaceChildren(prev,el('span','',(shelfPage+1)+' / '+pages),next);
+}
+function refreshCatalog(){shelfPage=0;renderCatalog()}
+$('layer').onchange=()=>{categoryOptions();refreshCatalog()};
+$('category').onchange=$('quality').onchange=$('findRepo').oninput=refreshCatalog;
+$('catalogReset').onclick=()=>{$('findRepo').value=$('quality').value=$('layer').value='';categoryOptions();refreshCatalog()};
+$('catalogCsv').onclick=()=>{
+ const quote=value=>'"'+String(value??'').replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"';
+ const data=[['STT','Nguồn','Tầng','Chủ đề','Mô tả tham khảo','Trạng thái','Kho đích','Địa chỉ tham khảo','Cùng địa chỉ với','Đánh dấu','Ngày kiểm tra'],
+ ...currentList.map(r=>[r.n,r.r,layers[r.level][0],cats[r.c],r.d,catalogLabels[r.status],r.target||'',r.url||'',r.same||'',shelf.has(r.n)?'Có':'',checked])];
+ download('goNom-ma-nguon.csv','\uFEFF'+data.map(row=>row.map(quote).join(',')).join('\r\n'));
+};
+
+const pages={nguon:['Mã nguồn dùng chung','Tìm tài nguyên Hán Nôm theo 7 tầng kiến trúc và 17 chủ đề.'],go:['Bộ gõ Hán Nôm','Nhập âm Quốc ngữ hoặc mặt chữ để tìm, xem cấu tạo và soạn văn bản.'],kho:['Kho Hán Nôm','Tra chữ, tìm âm đọc và lần theo dấu chữ trong từng tác phẩm.'],hoc:['Cấu tạo chữ','Phân biệt chữ Hán, chữ Hán mượn dùng và chữ Nôm tự tạo.'],tai:['Tải goNôm','Một bộ dữ liệu cho trình duyệt và Windows.']};
 function navigate(){
  const next=location.hash.slice(1);
  route=Object.hasOwn(pages,next)?next:'go';
  [$('title').textContent,$('lead').textContent]=pages[route];
  all('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+route));
+ $('sources').hidden=route!=='nguon';
+ if(route==='nguon')renderCatalog();
  $('workspace').hidden=!['go','kho'].includes(route);$('learn').hidden=route!=='hoc';$('downloads').hidden=route!=='tai';$('library').hidden=route!=='kho';
  document.querySelector('.editor').hidden=route==='kho';
  $('jumpLibrary').hidden=route!=='kho';
+ $('scope').hidden=route!=='kho';
+ document.body.dataset.view=route;
+ if(route!=='kho')work.value='';
  $('insert').textContent=route==='go'?'Chèn chữ':'Chèn vào bản gõ';$('insert').prepend(icon('plus'));
  if(!$('workspace').hidden)render(items[cursor]?.id);
  window.scrollTo(0,0);

@@ -22,3 +22,44 @@ assert.deepEqual(cv,[['天',['thiên'],'Trời']]);
 assert.throws(()=>CVNSS.parse('var dictionaryData = [alert("no")];'));
 G.mergeCV(cv);assert.equal(G.explain(G.record('天')).cv.meaning,'Trời');
 console.log('PASS',G.index.length,'pairs',G.examples.length,'annotations');
+for(const f of ['evidence','works','resources'])require('../web/'+f);
+const W=GoNomWorks;
+const evidence=id=>W.get(G.index.find(x=>x.id===id));
+const sample=(id,title,position)=>assert(evidence(id).hits.some(s=>s.title===title&&s.place.startsWith(position)),id);
+sample('𡗶|trời','Truyện Kiều','câu 6,');
+sample('𡗶|trời','Ngọc âm','tờ 5b');
+sample('𠊛些|người ta','Truyện Kiều','câu 1,');
+sample('𡗶坦|trời đất','Chinh phụ ngâm','câu 1');
+sample('仁義|nhân nghĩa','Bình Ngô đại cáo','dòng 3');
+sample('南國山河|nam quốc sơn hà','Nam quốc sơn hà','câu 1');
+sample('越南|việt nam','Hà Trung yên vũ','câu 7');
+sample('末|mắt','Các Thánh truyện','ví dụ');
+sample('天命|thiên mệnh','Chiếu dời đô','đoạn 1');
+assert.equal(evidence('𡗶𡐙|trời đất').hits.length,0);
+assert(evidence('𡗶𡐙|trời đất').readings.length>0);
+assert(evidence('𡗶佛|trời phật').dict.url.endsWith('#L17029'));
+assert.equal(evidence('𡗶佛|trời phật').hits.length,0);
+const stats=require('../data/report.json');
+assert.equal(NOM_EVIDENCE.where.length,stats.pairs);
+let exact=0,readingOnly=0,lookup=0;
+for(const x of G.index.slice(0,stats.pairs)){
+ const refs=W.matches(x);
+ if(refs.length)exact++;
+ else if(W.soundsLike(x).length)readingOnly++;
+ else lookup++;
+ if(!refs.length)assert(W.get(x).dict,x.id);
+ for(const a of refs){assert(W.works[a[0]]?.url.startsWith('https://'));assert(a.length>=2&&a.length<=4)}
+}
+assert.deepEqual([exact,readingOnly,lookup],[stats.attested,stats.readingOnly,stats.dictionaryOnly]);
+assert.equal(Object.keys(NOM_EVIDENCE.exact).length,exact);
+const {layers,cats,rows}=NOM_RESOURCES;
+assert.equal(layers.length,7);assert.equal(Object.keys(cats).length,17);
+assert.equal(rows.length,500);assert.equal(new Set(rows.map(x=>x.n)).size,500);
+for(const r of rows){
+ assert(cats[r.c]&&layers.filter(([,cs])=>cs.includes(r.c)).length===1);
+ assert(['public','other','related','unknown'].includes(r.status));
+ if(r.status==='unknown')assert(!r.url);
+ else assert(/^https:\/\/(github.com|pypi.org|www.kaggle.com|huggingface.co|cran.r-project.org)\//.test(r.url),r.url);
+ if(r.status==='related'||r.status==='public')assert.equal(r.url,'https://github.com/'+r.target);
+}
+console.log('PASS sources',exact,readingOnly,lookup,rows.length);

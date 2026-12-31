@@ -1,4 +1,4 @@
-# Nguồn và cách đọc dữ liệu goNôm 2.0
+# Nguồn và cách đọc dữ liệu goNôm 2.1
 
 Mã tích hợp do Long Ngo phát triển theo MIT. Giữ bản quyền từng nguồn trong các thư mục credits và ref. Quyền sử dụng của phông và dữ liệu đi theo từng bộ riêng. Dữ liệu âm đọc hỗ trợ chọn chữ, không thay thế việc khảo đính văn bản.
 
@@ -19,7 +19,38 @@ Mã tích hợp do Long Ngo phát triển theo MIT. Giữ bản quyền từng n
 - [Unihan 17.0.0](https://github.com/unicode-org/unicodetools/tree/main/unicodetools/data/ucd/17.0.0/Unihan), kDefinition, Unicode License v3. Giữ nghĩa Anh có ghi nguồn nếu không có nghĩa Việt. Không tự suy âm Hán Việt từ kVietnamese.
 - [Shaunak Kishore, Make Me a Hanzi](https://github.com/skishore/makemeahanzi/tree/bddc96d41bef78427ed0e034e9f7e31d71fd1b92), qua [bộ phân tích của ducthanhbui99](https://github.com/ducthanhbui99/chinese/tree/caa7080e812dbeca806666fceb60c665c27fe210/data), từ CJKlib và Unihan. web/parts.js là bảng độc lập LGPL-3.0-or-later. Trích từ analysis-0 đến analysis-5.json, giữ các trường IDS, bộ, loại, phần nghĩa, phần âm. Chỉ mô tả cấu trúc Hán. Có thể thay trực tiếp bảng bằng bản sửa theo cùng cấu trúc. Xem credits/MakeMeAHanzi-* và GPL-3.txt.
 
+## Chỉ mục xuất xứ
+
+Xuất xứ trong goNôm có nghĩa là vị trí có thể đối chiếu được, không xác định lần đầu xuất hiện. Các ký hiệu câu, dòng, đoạn và tờ giữ đơn vị riêng cho từng nguồn. Các mục trong web/works.js xác định thứ tự bản và đường dẫn. Những văn bản sau do các cộng tác viên Wikisource tiếng Việt số hóa. Liên kết dùng phiên bản cố định và có lịch sử đóng góp tại trang nguồn.
+
+| Tác phẩm | Bản đối chiếu | Đơn vị |
+| --- | --- | --- |
+| Truyện Kiều, Nguyễn Du | [Liễu Văn Đường 1871](https://vi.wikisource.org/w/index.php?oldid=95518), [Kinh Tự Đức 1870](https://vi.wikisource.org/w/index.php?oldid=95519), [Kiều Oánh Mậu 1902](https://vi.wikisource.org/w/index.php?oldid=95522), [Duy Minh Thị 1872](https://vi.wikisource.org/w/index.php?oldid=95521) | Số câu của từng bản, có chỗ số trùng hoặc nhảy |
+| [Chinh phụ ngâm](https://vi.wikisource.org/w/index.php?oldid=206698) | Đặng Trần Côn, bản diễn Nôm ghi Đoàn Thị Điểm theo tiêu đề nguồn | Số câu phiên âm. Câu 14 thiếu dòng Nôm tương ứng, giữ riêng phần phiên âm |
+| [Bình Ngô đại cáo](https://vi.wikisource.org/w/index.php?oldid=205842) | Nguyễn Trãi | Dòng văn bản, đếm từ Đại thiên hành hóa |
+| [Dụ chư tỳ tướng hịch văn](https://vi.wikisource.org/w/index.php?oldid=192240) | Trần Quốc Tuấn | Dòng Hán, đếm từ Dư thường văn chi |
+| [Cáo tật thị chúng](https://vi.wikisource.org/w/index.php?oldid=203812) | Mãn Giác | Số câu |
+| [Nam quốc sơn hà](https://vi.wikisource.org/w/index.php?oldid=206534) | Theo bản chữ Hán và âm Hán Việt | Số câu |
+| [Chiếu dời đô](https://vi.wikisource.org/w/index.php?oldid=115831) | Lý Công Uẩn | Ba đoạn, bỏ nhan đề |
+| [Bánh trôi nước](https://vi.wikisource.org/w/index.php?oldid=76694) | Hồ Xuân Hương | Chỉ đối chiếu âm qua bản Quốc ngữ |
+
+Chỉ mục cũng ghi vị trí được dẫn gián tiếp trong bài Nguyễn Quang Hồng ở trên (Các Thánh truyện, chữ 末), Tự điển chữ Nôm dẫn giải ([trời](https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai/Tu-Dien-Chu-Nom-Dan_Giai?nom=%F0%A1%97%B6&radicalNum=37&strokeCt=4&uiLang=en), [người](https://www.nomfoundation.org/nom-tools/Tu-Dien-Chu-Nom-Dan_Giai?nom=%F0%A0%8A%9B&radicalNum=9&strokeCt=8&uiLang=en)) và khảo cứu [220 năm quốc hiệu Việt Nam và đôi điều thảo luận](https://nghiencuuquocte.org/2024/08/23/220-nam-quoc-hieu-viet-nam-va-doi-dieu-thao-luan/) về hai bài thơ đề trên đồ sứ của Nguyễn Phúc Chu. Việc ghi nhận 越南 chưa giải quyết cách hiểu trong từng bài.
+
+### Cập nhật và kiểm định
+
+Bộ cài giữ danh sách đối chiếu ở data/attestations.json, không lưu toàn văn. Lệnh dựng thông thường đọc danh sách này và ánh xạ từng cặp tới tệp nguồn ở [mốc từ điển](https://github.com/Base27-CVNSS/goNom/tree/58c3999a1060c8041c508960f826617261cdb535). Khi sửa bộ từ điển cần đổi mốc tương ứng. Mục Kai Hanzi tra theo khóa chữ. Tên bộ từ điển hay bảng gõ chỉ là chỉ dẫn tra cứu.
+
+Để biên soạn lại, chuẩn bị TSV UTF-8 không tiêu đề gồm bốn cột mã bản 0–10 theo web/works.js, vị trí, chữ gốc, phiên âm. Mỗi dòng là một cặp đã căn chỉnh và bỏ chú thích. Chừa trống cột chữ nếu bản chỉ có phiên âm. Chạy `python tools/attest.py duong-dan.tsv` rồi kiểm tra các mục thêm, dựng lại theo README. Các dẫn chứng gián tiếp được ghi riêng trong công cụ. Khi đổi bản văn, cập nhật liên kết và kiểm thử.
+
+Thuật toán so khớp tiếng giữ dấu, vị trí liên tiếp trong cùng dòng và mặt chữ Unicode. Chỉ ghép nếu số ký tự tương ứng số tiếng và tối thiểu một nửa số cặp đơn, ít nhất hai cặp, khớp từ điển. Bỏ qua mã chữ chưa xác định và các cụm qua dấu ngắt. Nếu chỉ khớp chuỗi tiếng, hiển thị riêng ở phần trùng âm. Dẫn chứng tự động có thể sai do bản phiên âm, chữ dị thể hoặc vị trí lệch. Đối chiếu lại bản gốc trước khi trích dẫn học thuật. Các liên kết Wikisource mở đúng ấn bản, người đọc tra số câu, dòng hoặc đoạn đã hiện.
+
+## Danh mục dùng chung
+
+web/resources.js giữ số mục gốc của 500 bản ghi tham khảo, 7 tầng và 17 chủ đề, không nhúng mã chạy của trang cung cấp. Mô tả, nhãn khu vực và thông số mang tính tham khảo. Ngày 31/12/2026 đối chiếu tên kho bằng thông tin công khai của GitHub. Có 181 mục dẫn trực tiếp đến kho công khai, 220 mục gợi ý kho liên quan, 15 mục dẫn đến nguồn khác và 84 mục cần xác minh. Số mục không phải số kho riêng biệt. Kho liên quan có thể là dự án nền, không xác nhận một phiên bản phụ hay chức năng cụ thể. Liên kết bên ngoài có thể thay đổi. Giấy phép MIT của goNôm không áp dụng cho các dự án độc lập trong danh mục.
+
 ## Phông
+
+- [Playfair Display](https://github.com/google/fonts/tree/main/ofl/playfairdisplay), [Lora](https://github.com/google/fonts/tree/main/ofl/lora) từ Google Fonts, SIL OFL 1.1. Lưu tại máy cùng thông báo trong credits. Tham khảo [trang xulytiengviet](https://github.com/xulytiengviet/xulytiengviet). Họa tiết SVG do dự án vẽ cách điệu theo mô típ [trống Ngọc Lũ](https://baotanglichsu.vn/VI/Articles/1001/19707/bao-vat-quoc-gia-viet-nam-trong-djong-ngoc-lu.html).
 
 - [Be Vietnam Pro](https://github.com/google/fonts/tree/main/ofl/bevietnampro), Google Fonts, SIL OFL 1.1, hai độ đậm tại máy.
 - GoNomSerif là tập con đổi tên của [Noto Serif CJK TC](https://github.com/notofonts/noto-cjk), SIL OFL 1.1, chọn chữ theo danh mục bộ gõ. Xem credits/Noto-CJK.txt.

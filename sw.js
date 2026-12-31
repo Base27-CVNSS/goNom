@@ -1,7 +1,7 @@
 'use strict';
 const prefix='goNom:'+self.registration.scope+':';
-const cacheName=prefix+'4f4afec895cc460';
-const paths=["index.html", "web/app.js", "web/codes.js", "web/cv.js", "web/cvnss.js", "web/engine.js", "web/fonts/BeVietnamPro-Regular.ttf", "web/fonts/BeVietnamPro-SemiBold.ttf", "web/fonts/GoNomSerif.woff2", "web/fonts/NNVKhaiNom.woff2", "web/fonts/NNVKhaiNomExt.woff2", "web/fonts/NomNaTong-ExtBG.woff2", "web/grid.svg", "web/icon128.png", "web/icon16.png", "web/icon48.png", "web/meta.js", "web/parts.js", "web/river.svg", "web/seal.svg", "web/style.css", "web/words.js"];
+const cacheName=prefix+'be86cb290a5b3e7';
+const paths=["index.html", "web/app.js", "web/codes.js", "web/cv.js", "web/cvnss.js", "web/dongson.svg", "web/engine.js", "web/evidence.js", "web/fonts/BeVietnamPro-Regular.ttf", "web/fonts/BeVietnamPro-SemiBold.ttf", "web/fonts/GoNomSerif.woff2", "web/fonts/Lora.ttf", "web/fonts/NNVKhaiNom.woff2", "web/fonts/NNVKhaiNomExt.woff2", "web/fonts/NomNaTong-ExtBG.woff2", "web/fonts/PlayfairDisplay.ttf", "web/grid.svg", "web/icon128.png", "web/icon16.png", "web/icon48.png", "web/meta.js", "web/parts.js", "web/resources.js", "web/river.svg", "web/seal.svg", "web/style.css", "web/words.js", "web/works.js"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.addAll(paths.map(p=>new Request(new URL(p,self.registration.scope),{cache:'reload'})));

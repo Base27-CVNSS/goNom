@@ -10,7 +10,7 @@ globalThis.GoNom = (() => {
   function add(r,c,b){
     let bucket=byChar.get(c);
     if(!bucket)byChar.set(c,bucket=[]);
-    const v={r,c,b,f:fold(r),id:c+'|'+r};
+    const v={r,c,b,pos:index.length,f:fold(r),id:c+'|'+r};
     bucket.push(v);index.push(v);return v;
   }
   for (const [r,c,b] of rows)add(r,c,b);
@@ -26,6 +26,7 @@ globalThis.GoNom = (() => {
     const n=notes[x.id];
     let s=tags.filter((_,i)=>i&&x.b&(1<<i));
     if(n)s.unshift(n[4]);
+    if(x.b&512)s.unshift('Đối chiếu văn bản');
     if(x.b&128)s.unshift('CVNSS');
     if(!s.length)s.push(x.b&256?'Nomkey · mã gõ':'Tra mặt chữ');
     return s.join(' / ');

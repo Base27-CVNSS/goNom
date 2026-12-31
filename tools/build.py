@@ -46,25 +46,29 @@ for line in lines('lua/hannom-telex-syllables.tsv'):
     if canonical:spells.setdefault(canonical+('' if canonical[-1] in 'sfrxj' else 'z'),norm(reading))
 
 pairs={}
-def add(r,c,s):
+places={}
+# Preserve original line numbers. A negative location distinguishes the HV field of a note.
+def add(r,c,s,line=0):
     if not r or not c:return
     key=(norm(r),c)  # do not normalize CJK compatibility forms or selectors
     pairs[key]=pairs.get(key,0)|s
+    if key not in places or (s!=1 and places[key][0]==1):places[key]=(s,line)
 
 notes={}
 han={}
-for line in lines('data/notes.tsv'):
+han_line={}
+for loc,line in enumerate(lines('data/notes.tsv'),1):
     if line.startswith('#') or not line:continue
     c,r,kind,hv,meaning,explain,src=line.split('|')
     notes[c+'|'+r]=[kind,hv,meaning,explain,src]
-    if hv:han[c]=[hv,meaning]
-    add(r,c,1)
+    if hv:han[c]=[hv,meaning];han_line[c]=loc
+    add(r,c,1,loc)
 for p,bit in [('priority',2),('words',4),('phrases',8)]:
-    for line in lines('ref/nomkey/'+p+'.tsv'):
+    for loc,line in enumerate(lines('ref/nomkey/'+p+'.tsv'),1):
         r,chars=line.split('\t')
-        for c in chars.split():add(r,c,bit)
+        for c in chars.split():add(r,c,bit,loc)
 unresolved=[]
-for char,key,rank in csv.reader(lines('raw-data/combined-list.csv')):
+for loc,(char,key,rank) in enumerate(csv.reader(lines('raw-data/combined-list.csv')),1):
     char=char.strip().removesuffix('z') if char.strip().endswith('𡄰z') else char.strip()
     if char=='中國' and key=='trungz quoócz':key='trungz quoocs'
     if char=='省井' and key=='tinhr':
@@ -72,20 +76,29 @@ for char,key,rank in csv.reader(lines('raw-data/combined-list.csv')):
     seq=[syllable(w) for w in key.split()]
     if not seq or None in seq:
         unresolved.append([char,key]);continue
-    add(' '.join(seq),char,16)
+    add(' '.join(seq),char,16,loc)
 kai=json.loads((root/'data/kai.json').read_text(encoding='utf8'))
 catalog=json.loads((root/'data/catalog.json').read_text(encoding='utf8'))
 hv=defaultdict(list)
-for line in lines('data/hanviet.tsv'):
+for loc,line in enumerate(lines('data/hanviet.tsv'),1):
     c,rs=line.split('\t')
     for r in rs.split(','):
         if norm(r).isalpha():
-            source(hv,c,norm(r));add(r,c,32)
+            source(hv,c,norm(r));add(r,c,32,loc)
 for c,(rs,m) in kai.items():
     for r in re.split('[,/]',rs):
         if norm(r).isalpha():add(r,c,64)
 for c,(rs,m) in han.items():
-    for r in rs.split(','):add(r,c,1)
+    for r in rs.split(','):add(r,c,1,-han_line[c])
+attested=json.loads((root/'data/attestations.json').read_text(encoding='utf8'))
+for key,refs in attested['exact'].items():
+    c,r=key.split('|')
+    if (r,c) not in pairs:add(r,c,512)
+    assert refs and len(c)==len(r.split()),key
+# Pack the source file number in the low three bits. Keep a single aligned entry for each pair.
+where=[abs(line)*8+bit.bit_length()-1 if bit!=512 else 7 for bit,line in places.values()]
+assert list(places)==list(pairs)
+emit('evidence.js','NOM_EVIDENCE',dict(where=where,**attested))
 aliases=defaultdict(list)
 for reading,c in pairs:
     for token in reading.split():
@@ -112,6 +125,10 @@ emit('codes.js','NOM_CODES',codes)
 emit('meta.js','NOM_META',dict(kai=kai,catalog=catalog,han=han,hv=hv,en=en,notes=notes))
 emit('words.js','NOM_WORDS',dict(rows=[[r,c,b] for (r,c),b in pairs.items()],aliases=aliases))
 stats={'pairs':len(pairs),'single':sum(' ' not in r for r,c in pairs),'phrases':sum(' ' in r for r,c in pairs),'chars':len({c for r,c in pairs if ' ' not in r}),'notes':len(notes),'hv':len(hv),'cv':len(cv),'skipped':len(unresolved)}
+stats['attested']=len(attested['exact'])
+stats['attestedPhrases']=sum(' ' in k for k in attested['exact'])
+stats['readingOnly']=sum(r in attested['sounds'] and c+'|'+r not in attested['exact'] for r,c in pairs)
+stats['dictionaryOnly']=len(pairs)-stats['attested']-stats['readingOnly']
 print(stats,unresolved[:5])
 (root/'data/report.json').write_text(dump(stats)+'\n',encoding='utf8')
 (root/'data/unresolved.json').write_text(dump(unresolved)+'\n',encoding='utf8')

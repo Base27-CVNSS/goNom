@@ -15,15 +15,18 @@
 <script src="web/parts.js" defer></script>
 <script src="web/engine.js" defer></script>
 <script src="web/cvnss.js" defer></script>
+<script src="web/evidence.js" defer></script>
+<script src="web/works.js" defer></script>
+<script src="web/resources.js" defer></script>
 <script src="web/app.js" defer></script>
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="#go"><img src="web/seal.svg" width="39" height="39" alt="">goNôm</a>
-<nav aria-label="Chức năng"><a href="#go" data-icon="keyboard">Bộ gõ</a><a href="#kho" data-icon="book">Kho Hán Nôm</a><a href="#hoc" data-icon="tree">Cấu tạo chữ</a><a href="#tai" data-icon="download">Tải về</a></nav>
+<nav aria-label="Chức năng"><a href="#go" data-icon="keyboard">Bộ gõ</a><a href="#kho" data-icon="book">Kho Hán Nôm</a><a href="#hoc" data-icon="tree">Cấu tạo chữ</a><a href="#nguon" data-icon="code">Mã nguồn</a><a href="https://base27-cvnss.github.io/nomlang/" target="_blank" rel="noopener" data-icon="open">Nomlang</a><a href="#tai" data-icon="download">Tải về</a></nav>
 <div class="status" id="status">Đang nạp…</div><button id="openTab" class="popupOnly" data-icon="open">Mở rộng</button>
 </div></header>
 <main class="wrap">
-<div class="hero"><div><h1 id="title">Bộ gõ Hán Nôm</h1><p id="lead">Nhập âm Quốc ngữ hoặc mặt chữ để tìm, xem cấu tạo và soạn văn bản.</p></div></div>
+<div class="hero"><div class="illuminate" aria-hidden="true"></div><div class="caption"><div class="kicker"><span></span> Di sản chữ Việt</div><h1 id="title">Bộ gõ Hán Nôm</h1><p id="lead">Nhập âm Quốc ngữ hoặc mặt chữ để tìm, xem cấu tạo và soạn văn bản.</p></div></div>
 <div id="workspace">
 <div class="searchline">
 <div class="lookup"><i data-icon="search"></i><input type="search" spellcheck="false" id="query" value="trời" aria-label="Âm đọc, mã gõ hoặc mặt chữ" placeholder="Gõ âm đọc, chữ hoặc U+215F6…" autocomplete="off"><kbd>/</kbd>
@@ -31,12 +34,21 @@
 <button class="primary" id="insert" data-icon="plus">Chèn chữ</button>
 </div>
 <div class="toolbar samples"><span>Thử gõ</span><div id="samples"></div><button id="jumpLibrary" class="soft" hidden>CVNSS và sổ tay ↓</button><label class="check"><input type="checkbox" id="broad" checked>Mở rộng gợi ý</label></div>
+<div class="scope" id="scope" hidden><label for="work">Tra theo tác phẩm</label><select id="work"><option value="">Tất cả nguồn</option><option value="*">Có dẫn chứng chữ và âm</option></select><button id="browse" class="bare">Duyệt toàn bộ kho</button><a id="jumpTable" href="#kho">Bảng đối chiếu ↓</a></div>
 <div class="columns">
 <div class="left">
 <section class="panel candidates">
 <div class="toolbar"><h2>Gợi ý <b id="count" aria-live="polite"></b></h2><span class="spacer"></span><div class="segment" id="sizes" aria-label="Số gợi ý mỗi trang"><button>10</button><button>50</button><button>100</button></div></div>
-<div id="grid"></div>
+<div id="grid"></div><div class="sourceLegend" hidden id="sourceLegend"><span>◆</span> Có dẫn chứng chữ và âm <button id="toWitness" class="bare">Xem xuất xứ ↓</button></div>
 <div class="toolbar bottom"><span class="hint" id="hint">Dùng ← → để chọn · Enter để chèn</span><div class="pager" id="pager"></div></div>
+</section>
+<section class="panel witness" id="witness" aria-label="Xuất xứ trong văn bản" hidden>
+<div class="toolbar"><h2 data-icon="book">Xuất xứ</h2><span id="witnessKey"></span></div>
+<div id="witnessBody"></div>
+<details class="how"><summary>Cách đọc dẫn chứng</summary><p>Chỉ mục so sánh mặt chữ với phiên âm trong cùng câu hoặc dòng. Với cụm từ, các tiếng phải liền nhau và đúng thứ tự. Mỗi bản dẫn tối đa ba vị trí tiêu biểu. Những câu trùng số giữ cách đánh số của bản nguồn.</p>
+<p>“Chỉ trùng âm” nghĩa là bản phiên âm có tiếng này nhưng chưa xác nhận cách viết đang chọn. Mục từ điển cho biết nơi tra chữ. Các dẫn chứng giúp tìm cách dùng, chưa xác định thời điểm xuất hiện đầu tiên hay nghĩa của từ trong mọi ngữ cảnh.</p>
+<p>Dòng văn xuôi được đếm từ dòng đầu của phần nguyên văn trong bản liên kết. Với Chiếu dời đô, đếm theo ba đoạn. Có thể xem chỉ mục ngoại tuyến và mở bản gốc khi có mạng.</p>
+<a target="_blank" rel="noopener" href="https://github.com/Base27-CVNSS/goNom/blob/main/SOURCES.md">Thư mục và phương pháp đối chiếu ↗</a></details>
 </section>
 <section class="panel editor">
 <div class="toolbar"><h2>Soạn thảo</h2><span class="spacer"></span><button class="bare" id="undo" aria-label="Hoàn tác" title="Hoàn tác" data-icon="undo"></button><button class="bare" id="saveText" title="Lưu tệp TXT" aria-label="Lưu văn bản" data-icon="download"></button><button class="soft" id="copyText" data-icon="copy">Sao chép</button></div>
@@ -47,7 +59,7 @@
 <section id="detail" class="panel detail" aria-label="Chi tiết chữ"></section>
 </div>
 <section class="panel tablepanel" id="tablepanel">
-<div class="toolbar"><h2>Bảng đối chiếu</h2><span class="spacer"></span><select id="filter" aria-label="Lọc kết quả"><option value="">Tất cả mục</option><option value="han">Có âm Hán Việt</option><option value="nom">Nôm có chú giải</option><option value="notes">Có chú giải</option><option value="phrase">Cụm từ</option><option value="saved">Đã lưu</option></select></div>
+<div class="toolbar"><h2>Bảng đối chiếu</h2><span class="spacer"></span><select id="filter" aria-label="Lọc kết quả"><option value="">Tất cả mục</option><option value="han">Có âm Hán Việt</option><option value="nom">Nôm có chú giải</option><option value="notes">Có chú giải</option><option value="phrase">Cụm từ</option><option value="exact">Khớp chữ và âm</option><option value="sound">Chỉ trùng âm</option><option value="dict">Chỉ có từ điển</option><option value="saved">Đã lưu</option></select></div>
 <div class="scroll"><table><thead><tr><th>Chữ</th><th>Âm đọc</th><th>Âm Hán Việt</th><th>Cách dùng / cấu tạo</th><th>Xuất xứ</th><th>Nghĩa chữ Hán</th></tr></thead><tbody id="results"></tbody></table></div>
 <div class="toolbar bottom"><span id="range"></span><div class="pager" id="tablePager"></div></div>
 </section>
@@ -78,8 +90,39 @@
 </div>
 <section class="panel"><h2>Gõ nhanh</h2><p>Gõ <b>trowif</b> để tra trời, <b>bang82</b> để tra bằng. Thử <b>AB</b> ở Thương Hiệt, <b>JE</b> ở Ngũ Bút hoặc <b>MK</b> ở Song phím để tìm 明. Dùng mũi tên để chọn, Enter để chèn và Page Up / Page Down để đổi trang. Alt + 1 đến 9 chèn nhanh.</p><p>Trên máy đã cài UniKey hoặc EVKey, chọn Quốc ngữ khi bộ gõ bên ngoài đang bật. Nếu muốn gõ trực tiếp Telex hay VNI trong goNôm, hãy chuyển bộ gõ ngoài về tiếng Anh.</p><a href="https://github.com/Base27-CVNSS/goNom#rime-ime-han-nom-data" target="_blank" rel="noopener">Cài Rime để gõ trong ứng dụng khác ↗</a></section>
 </div>
+<div id="sources" hidden>
+<section class="panel core">
+<div class="toolbar"><h2 data-icon="code">Mã nguồn dùng chung</h2><a href="https://github.com/Base27-CVNSS/goNom/blob/main/SOURCES.md" target="_blank" rel="noopener">Nguồn và giấy phép ↗</a></div>
+<div class="corelinks">
+<a href="https://base27-cvnss.github.io/nomlang/" target="_blank" rel="noopener"><b>Nomlang ↗</b><span>Thử lập trình bằng chữ Nôm và chữ Hán</span></a>
+<a href="https://github.com/Base27-CVNSS/goNom" target="_blank" rel="noopener"><b>goNôm ↗</b><span>Mã nguồn web, tiện ích và ứng dụng Windows</span></a>
+<a href="https://github.com/cryptofundsasia-code/Nomkey" target="_blank" rel="noopener"><b>Nomkey ↗</b><span>Bảng âm, cụm từ và mã gõ</span></a>
+<a href="https://github.com/xulytiengviet/goNom" target="_blank" rel="noopener"><b>xulytiengviet/goNom ↗</b><span>Chuyển đổi phím Telex và VNI</span></a>
+<a href="https://huggingface.co/spaces/CVNSS/tudienHanViet" target="_blank" rel="noopener"><b>CVNSS ↗</b><span>Từ điển Hán Việt trên Hugging Face</span></a>
+<a href="https://github.com/Base27-CVNSS/nomlang" target="_blank" rel="noopener"><b>Base27-CVNSS/nomlang ↗</b><span>Kho mã của ngôn ngữ lập trình Nomlang</span></a>
+</div>
+</section>
+<section class="panel collection">
+<div class="toolbar"><h2>Danh mục tham khảo</h2><span class="spacer"></span><button class="soft" id="catalogCsv" data-icon="download">Xuất CSV</button></div>
+<p id="audit"></p>
+<div class="catalogTools">
+<div class="lookup"><i data-icon="search"></i><input type="search" id="findRepo" placeholder="Tên kho, từ khóa, số thứ tự…" aria-label="Tìm mã nguồn"></div>
+<select id="layer" aria-label="Tầng kiến trúc"><option value="">Cả 7 tầng</option></select>
+<select id="category" aria-label="Chủ đề"><option value="">Cả 17 chủ đề</option></select>
+<select id="quality" aria-label="Trạng thái"><option value="">Mọi trạng thái</option><option value="public">GitHub công khai</option><option value="related">Có kho liên quan</option><option value="other">Nguồn khác</option><option value="unknown">Cần xác minh</option><option value="duplicate">Trùng địa chỉ gốc</option><option value="saved">Đã đánh dấu</option></select>
+</div>
+<div class="toolbar"><span id="catalogSummary" role="status"></span><span class="spacer"></span><button class="bare" id="catalogReset">Đặt lại</button></div>
+<div id="catalogCards"></div>
+<div class="toolbar bottom"><span>Đánh dấu lưu trên thiết bị này</span><div class="pager" id="catalogPager"></div></div>
+<details class="how"><summary>Phạm vi kiểm tra và cách sử dụng</summary>
+<p>Danh mục giữ 500 số thứ tự từ bảng tham khảo 7 tầng. Hai cặp mục 54 và 184, 195 và 401 dùng chung địa chỉ gốc. Nhãn GitHub công khai cho biết kho trả về thông tin công khai ở thời điểm kiểm tra. Mô tả và thông số do danh mục cung cấp, cần đối chiếu với tài liệu của từng dự án trước khi sử dụng.</p>
+<p>“Kho liên quan” dẫn đến dự án nền đã tìm thấy khi tên gốc chưa có địa chỉ riêng. “Cần xác minh” cung cấp lối tìm lại. Tài nguyên ngoài GitHub giữ địa chỉ tham khảo nếu có. Hãy xem giấy phép riêng của từng kho trước khi dùng mã, phông hay dữ liệu. Danh mục chỉ lưu thông tin tra cứu và liên kết.</p>
+<p>Xuất CSV để giữ bản sao của toàn bộ kết quả đang lọc, kể cả các trang khác. Dùng bộ lọc Đã đánh dấu để chỉ xuất các mục quan tâm. Kết nối mạng khi mở liên kết ngoài.</p>
+</details>
+</section>
+</div>
 <noscript>Cần bật JavaScript để tra cứu.</noscript>
 </main>
-<footer class="wrap"><span>goNôm · Long Ngo</span><a href="https://github.com/Base27-CVNSS/goNom" target="_blank" rel="noopener">Mã nguồn ↗</a><a href="https://github.com/Base27-CVNSS/goNom/blob/main/SOURCES.md" target="_blank" rel="noopener">Nguồn và giấy phép ↗</a></footer>
+<footer class="wrap"><span>goNôm · Long Ngo được tài trợ bởi <a href="https://github.com/xulytiengviet/" target="_blank" rel="noopener">NNC. Trần Tư Bình - CVNSS4.0</a></span><a href="#nguon">Danh mục dùng chung</a><a href="https://github.com/Base27-CVNSS/goNom/blob/main/LICENSE" target="_blank" rel="noopener">Giấy phép MIT</a><a href="https://github.com/Base27-CVNSS/goNom" target="_blank" rel="noopener">Mã nguồn ↗</a><a href="https://github.com/Base27-CVNSS/goNom/blob/main/SOURCES.md" target="_blank" rel="noopener">Nguồn và giấy phép ↗</a></footer>
 <div id="toast" role="status" hidden></div>
 </body></html>

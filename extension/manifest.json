@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "goNôm · Bộ gõ Hán Nôm",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Gõ Quốc ngữ, Telex, VNI và tra chữ Hán Nôm ngay trong trình duyệt. Dữ liệu có sẵn ngoại tuyến.",
   "permissions": ["activeTab", "scripting"],
   "host_permissions": ["https://huggingface.co/*","https://cvnss-tudienhanviet.hf.space/*"],

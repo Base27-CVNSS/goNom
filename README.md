@@ -1,4 +1,4 @@
-# goNôm 2 · Bộ gõ và Kho Hán Nôm
+# goNôm 2.1 · Bộ gõ và Kho Hán Nôm
 
 [Trang web](https://base27-cvnss.github.io/goNom/) · [Tải bản mới](https://github.com/Base27-CVNSS/goNom/releases/latest) · [Kiểm thử](https://github.com/Base27-CVNSS/goNom/actions) · [Nguồn dữ liệu](SOURCES.md)
 
@@ -6,12 +6,26 @@ Dùng chung bộ tra cứu và giao diện tiếng Việt trên web, Chrome/Edge
 
 - Gõ **trời** hoặc **trowif** để xem cách ghép 天 và 上. Gõ **末** để so sánh mạt với mắt, mặt, mất. Thử **bang82**, **Việt Nam**, **U+215F6**. Dùng phím mũi tên, Enter, Alt + 1–9, Page Up và Page Down.
 - Mỗi trang có 10, 50 hoặc 100 gợi ý. Xếp theo khớp âm, cụm từ, biến thể bỏ dấu và tiền tố. Tắt mở rộng để giới hạn, gõ không dấu vẫn có thể khớp nhiều thanh. Không tự tổ hợp để tăng số kết quả.
-- Kho gồm 63.064 cặp âm và cách viết đã gộp trùng, trong đó có 30.122 cặp cho cụm từ. Có 47 trường hợp chú giải riêng, 9.565 mục cấu trúc chữ Hán từ Make Me a Hanzi. Âm, loại tự dạng và cách dùng trong văn bản là những trường khác nhau. Dấu gạch ngang cho biết chưa có dữ liệu phù hợp.
+- Kho gồm 63.114 cặp âm và cách viết đã gộp trùng, trong đó có 30.172 cặp cho cụm từ. Có 47 trường hợp chú giải riêng, 9.565 mục cấu trúc chữ Hán từ Make Me a Hanzi. Âm, loại tự dạng và cách dùng trong văn bản là những trường khác nhau. Dấu gạch ngang cho biết chưa có dữ liệu phù hợp.
 - Kho Hán Nôm cho phép nạp hoặc nhập dữ liệu CVNSS để bổ sung nghĩa. Xem [thuyết minh](SOURCES.md). Không gửi nội dung soạn thảo tới dịch vụ bên ngoài. Sổ tay và cài đặt chuyển bằng tệp JSON. Không có tài khoản hoặc đồng bộ nền.
+
+## Tra cứu xuất xứ
+
+Mở [Kho Hán Nôm](https://base27-cvnss.github.io/goNom/#kho), gõ **trời đất**, **nhân nghĩa** hoặc **Việt Nam**. Chọn một cách viết để xem tác phẩm, bản văn và vị trí. Dấu ◆ đánh dấu cặp khớp cả chữ và âm. Dùng **Tra theo tác phẩm** rồi chọn **Xem toàn bộ mục khớp** để duyệt riêng các chữ và cụm từ có dẫn chứng trong tác phẩm ấy.
+
+- 6.126 cặp có dẫn chứng khớp chữ và âm, gồm 1.117 cụm từ. Chỉ mục giữ tối đa ba vị trí mỗi bản cho mỗi kiểu đối chiếu.
+- 16.028 cặp chỉ trùng phiên âm ở một hoặc nhiều văn bản. Đừng dùng trùng âm để kết luận tác phẩm viết đúng mặt chữ đang tra.
+- 40.960 cặp còn lại cho biết mục từ điển hoặc dòng trong dữ liệu tra cứu. Chi tiết trong [hồ sơ nguồn](SOURCES.md). Số liệu cho bộ cài gốc, trước khi nạp CVNSS.
+
+## Mã nguồn dùng chung
+
+[Danh mục 500 mục](https://base27-cvnss.github.io/goNom/#nguon) hỗ trợ 7 tầng, 17 chủ đề, tìm kiếm không dấu, lọc theo tình trạng, đánh dấu tại máy và xuất kết quả sang CSV. Truy cập [Nomlang](https://base27-cvnss.github.io/nomlang/) và [kho lập trình Nomlang](https://github.com/Base27-CVNSS/nomlang). Mã goNôm theo [giấy phép MIT](LICENSE), dữ liệu và phông giữ giấy phép riêng.
+
+goNôm · Long Ngo được tài trợ bởi [NNC. Trần Tư Bình - CVNSS4.0](https://github.com/xulytiengviet/)
 
 ## Cài đặt
 
-1. **Web** · Giải nén goNom-Offline.zip và mở index.html hoặc mở trang trực tuyến rồi chờ trạng thái sẵn sàng ngoại tuyến. Phông Be Vietnam Pro và các phông Hán Nôm đã có trong gói.
+1. **Web** · Giải nén goNom-Offline.zip và mở index.html hoặc mở trang trực tuyến rồi chờ trạng thái sẵn sàng ngoại tuyến. Phông Playfair Display, Lora, Be Vietnam Pro và các phông Hán Nôm đã có trong gói.
 2. **Chrome / Edge** · Giải nén goNom-Extension.zip. Mở chrome://extensions hoặc edge://extensions, bật chế độ nhà phát triển và chọn thư mục chứa manifest.json. Đặt con trỏ trong một ô soạn thảo ở trang thường, mở tiện ích bằng Alt + Shift + N rồi chọn Chèn vào trang. Nếu chưa soạn gì, nút này chèn chữ đang chọn. Không hỗ trợ ô mật khẩu, trang đặc quyền hoặc mọi trình soạn thảo tùy biến. Bản nháp của popup lưu tại máy cho đến khi xóa. Quyền activeTab và scripting chỉ dùng để chèn khi yêu cầu. Hai quyền trang chủ phục vụ tải dữ liệu CVNSS.
 3. **Windows x64** · Giải nén goNom-Windows-x64.zip, chạy goNom.exe. Bản thử nghiệm chưa ký Authenticode. WebView2 dùng hồ sơ riêng dưới LocalAppData/Base27/goNom, chứa bộ nhớ ngoại tuyến và dữ liệu người dùng. Nếu thiếu Runtime, có thể mở gói ngoại tuyến trong trình duyệt. Dùng Rime bên dưới nếu cần bộ gõ toàn hệ thống.
 
