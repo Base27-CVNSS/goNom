@@ -68,10 +68,11 @@ with sync_playwright() as pw:
     pg.locator('#catalogReset').click()
     pg.locator('#layer').select_option('5')
     pg.locator('#category').select_option('ime')
-    assert '25 mục' in pg.locator('#catalogSummary').inner_text()
+    # Item 85 belongs to IMEs alongside the 25 originally tagged entries.
+    assert '26 mục' in pg.locator('#catalogSummary').inner_text()
     with pg.expect_download() as dl:
         pg.locator('#catalogCsv').click()
-    assert len(Path(dl.value.path()).read_text(encoding='utf-8-sig').splitlines())==26
+    assert len(Path(dl.value.path()).read_text(encoding='utf-8-sig').splitlines())==27
     assert pg.locator('nav a[href*="nomlang"]').count()==1
     assert 'NNC. Trần Tư Bình - CVNSS4.0' in pg.locator('footer').inner_text()
     pg.locator('nav a[href="#kho"]').click()
